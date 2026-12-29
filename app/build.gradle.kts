@@ -13,9 +13,12 @@ android {
         targetSdk = 35
         versionCode = 123
         versionName = "1.1.13"
-        // Keep only the locales the app actually ships; drops ~80 unused
-        // language resource sets that sesl/oneui bundle.
-        resConfigs("en", "sk", "ja")
+        // Keep only the locales the app ships (drops ~80 unused language sets
+        // from sesl/oneui). Pin xxhdpi: the S25 (~420 dpi) already uses the
+        // xxhdpi bucket since sesl ships no 420dpi assets, so this drops the
+        // mdpi/hdpi/xhdpi/xxxhdpi raster duplicates with no visual change.
+        // Vectors and anydpi/nodpi are always kept.
+        resConfigs("en", "sk", "ja", "xxhdpi")
     }
 
     signingConfigs {
