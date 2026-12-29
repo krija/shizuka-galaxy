@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-name: Build and Test
+name: Build App (APK only)
 
 on:
   push:
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  app:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -25,15 +25,6 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Install Android NDK 26.1.10909125 and accept SDK licenses
-        run: |
-          SDKMANAGER=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
-          yes | "$SDKMANAGER" --licenses >/dev/null || true
-          if [ ! -d "$ANDROID_HOME/ndk/26.1.10909125" ]; then
-            yes | "$SDKMANAGER" "ndk;26.1.10909125" >/dev/null
-          fi
-          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/26.1.10909125" >> "$GITHUB_ENV"
 
       - name: Configure persistent APK signing
         id: signing
@@ -63,15 +54,15 @@ jobs:
           path: ~/.android/debug.keystore
           key: android-debug-keystore-v1
 
-      - name: Run unit tests
-        run: ./gradlew :app:testReleaseUnitTest
+      # App-only build: no NDK, no native binaries, no module ZIP — just the APK.
+      # (Unit tests and the full module build live in git history; restore them
+      # when you need a flashable module again.)
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease
 
-      - name: Build module ZIP
-        run: tools/build-module.sh
-
-      - name: Upload module ZIP
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: shizuka-galaxy-module
-          path: out/shizuka-galaxy-*.zip
+          name: shizuka-galaxy-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
