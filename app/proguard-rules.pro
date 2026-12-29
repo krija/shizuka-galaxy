@@ -21,3 +21,12 @@
 -keep class org.antlr.runtime.** { *; }
 -dontwarn com.android.tools.smali.**
 -dontwarn org.antlr.runtime.**
+
+# Optional/compile-only deps excluded from the smali/baksmali artifacts
+# (ANTLR tool, StringTemplate, JCommander, annotations). They are not used at
+# runtime; silence R8 "missing class" errors for the references into them.
+-dontwarn com.beust.jcommander.**
+-dontwarn org.antlr.**
+-dontwarn org.stringtemplate.**
+-dontwarn javax.annotation.**
+-dontwarn com.google.common.**

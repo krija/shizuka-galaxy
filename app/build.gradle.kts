@@ -13,6 +13,9 @@ android {
         targetSdk = 35
         versionCode = 123
         versionName = "1.1.13"
+        // Keep only the locales the app actually ships; drops ~80 unused
+        // language resource sets that sesl/oneui bundle.
+        resConfigs("en", "sk", "ja")
     }
 
     signingConfigs {
@@ -32,7 +35,10 @@ android {
         release {
             // The same APK is the app_process classpath for the root helper
             // and the CLI, so entry points must not be renamed or removed.
-            isMinifyEnabled = false
+            // The -keep rules in proguard-rules.pro pin those entry points,
+            // so R8 may shrink/optimise everything else.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
