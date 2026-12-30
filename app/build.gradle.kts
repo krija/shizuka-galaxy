@@ -21,19 +21,6 @@ android {
         resConfigs("en", "sk", "ja", "xxhdpi")
     }
 
-    signingConfigs {
-        val keystorePath = System.getenv("SHIZUKA_KEYSTORE")?.takeIf { it.isNotBlank() }
-        val keystoreFile = keystorePath?.let(::file)?.takeIf { it.isFile }
-        if (keystoreFile != null) {
-            create("release") {
-                storeFile = keystoreFile
-                storePassword = System.getenv("SHIZUKA_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("SHIZUKA_KEY_ALIAS")
-                keyPassword = System.getenv("SHIZUKA_KEY_PASSWORD")
-            }
-        }
-    }
-
     buildTypes {
         release {
             // The same APK is the app_process classpath for the root helper
@@ -46,8 +33,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
             )
-            // Use persistent release signing when SHIZUKA_KEYSTORE is provided; otherwise fall back to debug.
-            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            // Unsigned: the cockpit app signs the APK on-device with one shared key.
         }
     }
 
